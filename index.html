@@ -547,8 +547,9 @@ function detalheCliente(nome){
    ${ab.map(v=>`<tr class="nohover"><td>${fd(v.data)}</td><td>${nf(v.qtd)}x ${esc(v.nome)}</td><td class="n">${brl(valVenda(v))}</td><td><button class="btn sec sm" data-act="pagaum" data-id="${esc(v.id)}">Pago</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="lead">Nada em aberto. 🎉</p>'}
    ${D.recados.some(r=>r.pessoa===nome)?`<div class="sect"><h3>Recados</h3></div><ul class="recs">${D.recados.filter(r=>r.pessoa===nome).sort((a,b)=>b.data.localeCompare(a.data)).map(r=>`<li>“${esc(r.texto)}”<br><small>${fd(r.data)}</small></li>`).join('')}</ul>`:''}
    <div class="sect"><h3>Histórico pago</h3></div>
-   ${pagos.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Doce</th><th class="n">Valor</th><th>Pagou</th></tr></thead><tbody>
-   ${pagos.map(v=>`<tr class="nohover"><td>${fd(v.data)}</td><td>${nf(v.qtd)}x ${esc(v.nome)}</td><td class="n">${brl(valVenda(v))}</td><td>${PAG[v.pagoVia||v.pag]||''} ${v.pag==='fiado'?'em '+fd(v.pagoEm):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="lead">Nenhum pagamento ainda.</p>'}
+   ${pagos.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Doce</th><th class="n">Valor</th><th>Pagou</th><th></th></tr></thead><tbody>
+   ${pagos.map(v=>`<tr class="nohover"><td>${fd(v.data)}</td><td>${nf(v.qtd)}x ${esc(v.nome)}</td><td class="n">${brl(valVenda(v))}</td><td>${PAG[v.pagoVia||v.pag]||''} ${v.pag==='fiado'?'em '+fd(v.pagoEm):'na hora'}</td>
+    <td><button class="btn ghost sm" data-act="despaga" data-id="${esc(v.id)}" title="Marcado como pago por engano">Voltar para em aberto</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="lead">Nenhum pagamento ainda.</p>'}
   </div>
   <aside class="res"><div class="lbl">Em aberto</div><div class="big">${brl(tot)}</div>
    ${ab.length?`<div class="sug" style="white-space:pre-wrap;font-size:14px" id="msgc">${esc(msg)}</div>
@@ -1310,6 +1311,7 @@ document.addEventListener('click',e=>{
     if(ex){V.merge={de:V.cli,para:ex};V.ren=null;render();return}
     const de=V.cli;renomear(de,novo);V.cli=novo;V.ren=null;save();render();toast(`${de} agora é ${novo}`)}
   else if(a==='juntar'&&V.merge){const {de,para}=V.merge;renomear(de,para);V.cli=para;V.merge=null;save();render();toast(`Registros de ${de} juntados com ${para}`)}
+  else if(a==='despaga'){const v=D.vendas.find(x=>x.id===id);if(v){if(v.pag!=='fiado'){v.pagOrig=v.pag;v.pag='fiado'}v.pagoEm=null;delete v.pagoVia;save();render();toast(`${v.nome} voltou para em aberto`)}}
   else if(a==='pagaum'){const v=D.vendas.find(x=>x.id===id);if(v){v.pagoEm=hoje();v.pagoVia='pix';save();render();toast('Marcado como pago')}}
   else if(a==='pagatudo'){const ab=emAberto(V.cli);ab.forEach(v=>{v.pagoEm=hoje();v.pagoVia=t.dataset.v});save();render();toast(`${ab.length} item${ab.length>1?'s':''} marcado${ab.length>1?'s':''} como pago`)}
   else if(a==='copiamsg'){const m=msgCobranca(V.cli);navigator.clipboard.writeText(m).then(()=>toast('Mensagem copiada'),()=>{const el=$('#msgc');const s=getSelection(),rg=document.createRange();rg.selectNodeContents(el);s.removeAllRanges();s.addRange(rg);toast('Texto selecionado — copie manualmente')})}
