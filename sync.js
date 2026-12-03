@@ -22,6 +22,7 @@ let last=null,pronto=false,timer=null,subs=[],usuario=null,pend=0,offline=!navig
 
 /* ---------- estado da sincronização ---------- */
 function status(){
+  const bs=$('#sbsair');if(bs){bs.hidden=!usuario;bs.title=usuario?'Sair da conta ('+usuario.email+')':'Sair da conta'}
   if(!chip)return;let t,s;
   if(!usuario){t='';s='off'}else if(!pronto){t='Conectando…';s='wait'}
   else if(offline){t='Sem internet · salvo no aparelho';s='off'}else if(pend||timer){t='Salvando…';s='wait'}else{t='Sincronizado';s='ok'}
@@ -127,7 +128,11 @@ async function entrar(){
 async function sair(){parar();pronto=false;last=null;try{localStorage.removeItem(SB.KEY)}catch(e){}await signOut(auth);SB.D=SB.vazio();SB.migra(SB.D);SB.render()}
 window.SB_conta=()=>usuario?`<div class="card"><h3>Conta e sincronização</h3><p class="lead" style="margin:8px 0 12px">Conectado como <b>${esc(usuario.email)}</b>. O que vocês lançam aparece nos aparelhos dos dois; sem internet, fica salvo no aparelho e sincroniza depois.</p>
   <button class="btn ghost" data-act="sbsair">Sair desta conta</button></div>`:'';
-document.addEventListener('click',e=>{if(e.target.closest('[data-act="sbsair"]'))sair()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="sbsair"]'))sair();if(e.target.closest('[data-act="sbsairh"]'))confirmaSair()});
+function confirmaSair(){if(!usuario)return;
+  tela(`<h2>Sair da conta?</h2><p>Você está conectado como <b>${esc(usuario.email)}</b>. Os dados continuam salvos na nuvem; para voltar, é só entrar de novo com a conta Google.</p>
+   <button class="btn danger" id="lgconf">Sair</button><button class="btn ghost" id="lgcanc">Cancelar</button>`,()=>{$('#lgconf').onclick=sair;$('#lgcanc').onclick=fechar;$('#lgcanc').focus()});
+}
 
 getRedirectResult(auth).catch(e=>telaLogin(e.code==='auth/unauthorized-domain'?'Este endereço ainda não foi autorizado no Firebase.':''));
 onAuthStateChanged(auth,u=>{usuario=u;status();if(!u){parar();pronto=false;telaLogin();return}iniciar()});
